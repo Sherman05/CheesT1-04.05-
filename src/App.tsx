@@ -9,6 +9,7 @@ import FolderDialog from './components/FolderDialog';
 import CloseDialog from './components/CloseDialog';
 import MenuPopup from './components/MenuPopup';
 import IntroPage from './components/IntroPage';
+import DemoApp from './demo/force-balance/DemoApp';
 import { captureScreenshot, saveToDisk } from './utils/screenshot';
 import { saveSession, loadSession, clearSession, setIntroSkipped, isIntroSkipped } from './utils/persistence';
 
@@ -32,6 +33,7 @@ const App: React.FC = () => {
   const [saveMessage, setSaveMessage] = useState('');
   const [showIntroPage, setShowIntroPage] = useState(false);
   const [returnFromIntro, setReturnFromIntro] = useState(false);
+  const [showDemoForceBalance, setShowDemoForceBalance] = useState(false);
 
   const {
     board, currentTurn, moveNumber, gameMode, gameStage, reversed, partyFolder,
@@ -227,6 +229,10 @@ const App: React.FC = () => {
 
   const cellSize = 60;
 
+  if (showDemoForceBalance) {
+    return <DemoApp onExit={() => setShowDemoForceBalance(false)} />;
+  }
+
   if (showIntroPage) {
     return (
       <div style={{ width: '100vw', height: '100vh', overflow: 'hidden' }}>
@@ -411,6 +417,21 @@ const App: React.FC = () => {
         }}>
           {saveMessage}
         </div>
+      )}
+
+      {/* DEMO entry: видна только в start view (gameMode === 'none'). */}
+      {gameMode === 'none' && (
+        <button
+          data-testid="open-demo-force-balance"
+          onClick={() => setShowDemoForceBalance(true)}
+          style={{
+            position: 'fixed', bottom: 60, right: 16,
+            padding: '8px 14px', cursor: 'pointer', fontSize: 12,
+            border: '1px solid #0028fa', borderRadius: 4,
+            backgroundColor: '#fff', color: '#0028fa', fontWeight: 'bold',
+            boxShadow: '0 2px 6px rgba(0,0,0,0.2)', zIndex: 250,
+          }}
+        >Демо: баланс сил</button>
       )}
     </div>
   );
