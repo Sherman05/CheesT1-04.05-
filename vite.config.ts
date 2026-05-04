@@ -6,6 +6,7 @@ const host = process.env.TAURI_DEV_HOST;
 
 // https://vite.dev/config/
 export default defineConfig(async () => ({
+  base: '/CheesT1-04.05-/',
   plugins: [react()],
   clearScreen: false,
   server: {
