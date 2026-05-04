@@ -11,5 +11,9 @@ contextBridge.exposeInMainWorld('electronAPI', {
       filename,
       data: Array.from(new Uint8Array(data)),
     }),
+  createFolderOnDesktop: (name) =>
+    ipcRenderer.invoke('fs:create-folder-on-desktop', name),
+  checkFolderExistsOnDesktop: (name) =>
+    ipcRenderer.invoke('fs:check-folder-exists-on-desktop', name),
   openReadme: () => ipcRenderer.invoke('app:open-readme'),
 });

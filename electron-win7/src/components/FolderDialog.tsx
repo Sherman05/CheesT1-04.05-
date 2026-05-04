@@ -6,11 +6,24 @@ interface FolderDialogProps {
   onDismiss: () => void;
 }
 
+interface ElectronAPI {
+  createFolderOnDesktop?: (name: string) => Promise<{ ok: boolean; path?: string; error?: string }>;
+  checkFolderExistsOnDesktop?: (name: string) => Promise<boolean>;
+}
+
+function getElectronAPI(): ElectronAPI | null {
+  const api = (window as unknown as { electronAPI?: ElectronAPI }).electronAPI;
+  return api ?? null;
+}
+
 async function createFolder(name: string): Promise<string | null> {
   try {
-    const { invoke } = await import('@tauri-apps/api/core');
-    const path = await invoke<string>('create_folder_on_desktop', { name });
-    return path;
+    const api = getElectronAPI();
+    if (api && api.createFolderOnDesktop) {
+      const res = await api.createFolderOnDesktop(name);
+      return res.ok ? (res.path ?? name) : null;
+    }
+    return null;
   } catch (e) {
     console.error('Failed to create folder:', e);
     return null;
@@ -19,8 +32,11 @@ async function createFolder(name: string): Promise<string | null> {
 
 async function checkFolderExists(name: string): Promise<boolean> {
   try {
-    const { invoke } = await import('@tauri-apps/api/core');
-    return await invoke<boolean>('check_folder_exists_on_desktop', { name });
+    const api = getElectronAPI();
+    if (api && api.checkFolderExistsOnDesktop) {
+      return await api.checkFolderExistsOnDesktop(name);
+    }
+    return false;
   } catch {
     return false;
   }
